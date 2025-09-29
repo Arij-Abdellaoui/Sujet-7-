@@ -1,0 +1,44 @@
+package esprit.arijmobilite.service;
+
+import esprit.arijmobilite.entity.Favourite;
+import esprit.arijmobilite.entity.Etudiant;
+import esprit.arijmobilite.entity.FavouriteDTO;
+import esprit.arijmobilite.entity.Offre;
+import esprit.arijmobilite.repository.FavouriteRepository;
+import esprit.arijmobilite.repository.EtudiantRepository;
+import esprit.arijmobilite.repository.OffreRepository;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+import java.util.stream.Collectors;
+
+@Service
+public class FavouriteService {
+
+    @Autowired
+    private FavouriteRepository favouriteRepository;
+
+    public List<FavouriteDTO> getFavouritesByStudent(Long studentId) {
+        List<Favourite> favourites = favouriteRepository.findByStudentId(studentId);
+        return favourites.stream()
+                .map(fav -> new FavouriteDTO(fav.getId(), fav.getStudent().getId(), fav.getOffer().getId()))
+                .collect(Collectors.toList());
+    }
+
+    public FavouriteDTO addFavourite(Long studentId, Long offerId) {
+        Favourite favourite = new Favourite();
+        favourite.setStudent(studentRepository.findById(studentId).orElseThrow());
+        favourite.setOffer(offerRepository.findById(offerId).orElseThrow());
+        Favourite saved = favouriteRepository.save(favourite);
+        return new FavouriteDTO(saved.getId(), saved.getStudent().getId(), saved.getOffer().getId());
+    }
+
+    public boolean existsFavourite(Long studentId, Long offerId) {
+        return favouriteRepository.existsByStudentIdAndOfferId(studentId, offerId);
+    }
+
+    public void removeFavourite(Long favouriteId) {
+        favouriteRepository.deleteById(favouriteId);
+    }
+}
